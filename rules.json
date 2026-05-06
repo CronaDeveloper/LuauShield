@@ -1,115 +1,114 @@
 ﻿[
   {
-    "id": "unsafe-loadstring",
-    "title": "Dynamic code execution detected",
+    "id": "obfuscated-dynamic-exec-chain",
+    "title": "Obfuscated dynamic execution chain",
+    "cluster": "Exploit Chain",
     "category": "Security",
     "severity": "Critical",
-    "description": "Dynamic compilation paths can execute untrusted code.",
-    "suggestion": "Remove dynamic execution or hard-validate all trusted sources.",
+    "description": "The script shows signs of dynamic execution and/or obfuscation techniques that can hide exploit payloads.",
+    "suggestion": "Remove dynamic execution paths, stop string-based function reconstruction, and keep execution flow explicit and auditable.",
     "logic": {
-      "any": ["usesLoadstring", "indirectLoadstringCall"]
+      "all": ["hasDynamicOrObfuscatedExecution"]
     }
   },
   {
-    "id": "env-manipulation",
-    "title": "Environment access/manipulation",
-    "category": "Security",
-    "severity": "High",
-    "description": "getfenv/setfenv or _G indirection can bypass intended script boundaries.",
-    "suggestion": "Avoid mutable environment access in production logic.",
-    "logic": {
-      "any": ["usesGetfenv", "usesSetfenv", "usesGlobalIndexing"]
-    }
-  },
-  {
-    "id": "obfuscated-string-build",
-    "title": "Obfuscation-like string construction",
-    "category": "Security",
-    "severity": "High",
-    "description": "Multiple encoded or concatenated fragments suggest hidden execution flow.",
-    "suggestion": "Keep sensitive logic readable; avoid hidden call chains and encoded payloads.",
-    "logic": {
-      "thresholds": [
-        { "key": "obfuscationScore", "gte": 3 }
-      ]
-    }
-  },
-  {
-    "id": "numeric-require",
-    "title": "require() with numeric id",
+    "id": "remote-client-abuse",
+    "title": "Client remote abuse pattern",
+    "cluster": "Remote Abuse",
     "category": "Security",
     "severity": "Critical",
-    "description": "Requiring by numeric id can pull mutable third-party code at runtime.",
-    "suggestion": "Require local ModuleScripts or pinned trusted packages.",
+    "description": "RemoteEvent/RemoteFunction client usage appears linked to suspicious frequency or risky arguments.",
+    "suggestion": "Add strict server-side validation, per-player rate limits, and sanity checks for every remote call.",
     "logic": {
-      "any": ["hasNumericRequire"]
+      "all": ["hasClientRemoteCall"],
+      "any": ["hasFireServerLoopPattern", "hasAbnormalRemoteArgs", "hasVeryLowWaitAndRemoteCall"]
     }
   },
   {
-    "id": "remote-no-sanity",
-    "title": "Remote handler lacks sanity checks",
+    "id": "server-remote-validation-gap",
+    "title": "Remote server validation gap",
+    "cluster": "Remote Abuse",
     "category": "Security",
     "severity": "High",
-    "description": "Server remote handlers were found with weak validation coverage.",
-    "suggestion": "Add type checks, bounds checks, ownership checks, and distance validation.",
+    "description": "Server remote handlers exist but validation coverage appears weak.",
+    "suggestion": "Validate types, ranges, ownership, and spatial constraints before applying any game state changes.",
     "logic": {
       "all": ["hasRemoteServerHandlers"],
       "thresholds": [
-        { "key": "remoteValidatedRatio", "lt": 0.65 }
+        { "key": "remoteValidatedRatio", "lt": 0.75 }
       ]
-    }
-  },
-  {
-    "id": "fireserver-spam",
-    "title": "Potential FireServer spam path",
-    "category": "Security",
-    "severity": "Medium",
-    "description": "Remote calls appear in tight loops or high-frequency execution.",
-    "suggestion": "Add client cooldown and server rate limit per action/player.",
-    "logic": {
-      "any": ["hasFireServerLoopPattern", "hasVeryLowWaitAndFireServer"]
     }
   },
   {
     "id": "client-trust-economy",
-    "title": "Possible client-trusted economy state",
+    "title": "Client-trusted economy or inventory update",
+    "cluster": "Client Trust",
     "category": "Security",
     "severity": "Critical",
-    "description": "Remote arguments seem to influence money/inventory directly.",
-    "suggestion": "Resolve price/reward/inventory server-side from authoritative state.",
+    "description": "Client-influenced values appear to directly affect money/stats/inventory state.",
+    "suggestion": "Resolve economy and inventory changes from authoritative server state only.",
     "logic": {
-      "any": ["hasClientTrustEconomyPattern"]
+      "all": ["hasClientTrustEconomyPattern"]
+    }
+  },
+  {
+    "id": "localplayer-critical-mutation",
+    "title": "Client-side critical value manipulation",
+    "cluster": "Client Trust",
+    "category": "Security",
+    "severity": "High",
+    "description": "LocalPlayer or client context appears to modify critical values directly.",
+    "suggestion": "Move critical state mutation to server scripts and validate all client requests.",
+    "logic": {
+      "all": ["hasClientCriticalValueMutation"]
     }
   },
   {
     "id": "client-triggered-punishment",
     "title": "Client-triggered punishment flow",
+    "cluster": "Client Trust",
     "category": "Security",
     "severity": "High",
-    "description": "Kick/Ban behavior appears linked to client events or untrusted arguments.",
-    "suggestion": "Run moderation actions only from server-side verified evidence.",
+    "description": "Kick/Ban pathways appear to be influenced by untrusted client-side flow.",
+    "suggestion": "Run moderation decisions from verified server-side evidence only.",
     "logic": {
-      "any": ["hasClientKickPattern"]
+      "all": ["hasClientKickPattern"]
     }
   },
   {
     "id": "hot-infinite-loop",
-    "title": "Unbounded loop with weak yield",
+    "title": "Unbounded or unsafe loop behavior",
+    "cluster": "Runtime Cost",
     "category": "Performance",
     "severity": "High",
-    "description": "Infinite loops were detected and may run too frequently.",
-    "suggestion": "Use event-driven flow or safer intervals with explicit exit conditions.",
+    "description": "Infinite or weakly-yielding loops were detected and may cause heavy runtime load.",
+    "suggestion": "Use event-driven flow or controlled intervals with clear exit conditions.",
     "logic": {
       "any": ["hasWhileTrueLoop", "hasRepeatWithoutWait"]
     }
   },
   {
+    "id": "huge-loop-range",
+    "title": "Large loop range detected",
+    "cluster": "Runtime Cost",
+    "category": "Performance",
+    "severity": "High",
+    "description": "Very large loop bounds can cause spikes and freezing depending on context.",
+    "suggestion": "Chunk large jobs over multiple frames or use batched processing.",
+    "logic": {
+      "thresholds": [
+        { "key": "largestNumericLoopRange", "gte": 1000000 }
+      ]
+    }
+  },
+  {
     "id": "heavy-nesting",
     "title": "Heavy nested loop depth",
+    "cluster": "Runtime Cost",
     "category": "Performance",
     "severity": "Medium",
-    "description": "Loop nesting is high and can hurt frame/server time under load.",
-    "suggestion": "Flatten nested loops and precompute repeated lookups.",
+    "description": "High loop nesting depth can degrade scalability.",
+    "suggestion": "Flatten nested passes and cache shared computations.",
     "logic": {
       "thresholds": [
         { "key": "maxLoopDepth", "gte": 3 }
@@ -119,44 +118,35 @@
   {
     "id": "instance-new-in-loop",
     "title": "Instance.new inside loop",
+    "cluster": "Runtime Cost",
     "category": "Performance",
     "severity": "High",
-    "description": "Repeated object allocation inside loop was detected.",
-    "suggestion": "Move allocations outside loops or use object pooling.",
+    "description": "Repeated allocations in loops are expensive and may pressure GC.",
+    "suggestion": "Pool or pre-create instances outside loops.",
     "logic": {
-      "any": ["hasInstanceNewInLoop"]
+      "all": ["hasInstanceNewInLoop"]
     }
   },
   {
     "id": "descendants-in-loop",
-    "title": "GetDescendants in loop",
+    "title": "GetDescendants in recurring loop",
+    "cluster": "Runtime Cost",
     "category": "Performance",
     "severity": "High",
-    "description": "GetDescendants in recurring loops can become very expensive.",
-    "suggestion": "Cache descendants, use tags, or use targeted references.",
+    "description": "GetDescendants in hot paths can become expensive quickly.",
+    "suggestion": "Cache descendants or switch to targeted indexing/tag systems.",
     "logic": {
-      "any": ["hasGetDescendantsInLoop"]
-    }
-  },
-  {
-    "id": "unmanaged-connections",
-    "title": "Connections may be unmanaged",
-    "category": "Performance",
-    "severity": "Medium",
-    "description": "Connections were created but cleanup/disconnect strategy is unclear.",
-    "suggestion": "Track connections in a cleanup container and disconnect on teardown.",
-    "logic": {
-      "all": ["hasConnections"],
-      "none": ["hasDisconnectFlow"]
+      "all": ["hasGetDescendantsInLoop"]
     }
   },
   {
     "id": "datastore-no-pcall",
-    "title": "DataStore call without pcall context",
+    "title": "DataStore call without pcall",
+    "cluster": "Persistence",
     "category": "Data Safety",
     "severity": "High",
-    "description": "DataStore calls appear without robust protected error handling.",
-    "suggestion": "Wrap store calls with pcall and failure handling.",
+    "description": "DataStore operations were detected without protective pcall handling.",
+    "suggestion": "Wrap DataStore operations in pcall and capture failures for retries.",
     "logic": {
       "all": ["usesDataStore"],
       "none": ["usesPcall"]
@@ -165,10 +155,11 @@
   {
     "id": "setasync-overwrite-risk",
     "title": "SetAsync overwrite risk",
+    "cluster": "Persistence",
     "category": "Data Safety",
     "severity": "Medium",
-    "description": "SetAsync is present and may overwrite state under concurrency.",
-    "suggestion": "Use UpdateAsync for merge-safe writes where applicable.",
+    "description": "SetAsync without UpdateAsync can overwrite concurrent changes.",
+    "suggestion": "Use UpdateAsync when data merge or concurrent writes are expected.",
     "logic": {
       "all": ["usesSetAsync"],
       "none": ["usesUpdateAsync"]
@@ -176,69 +167,39 @@
   },
   {
     "id": "save-without-retry",
-    "title": "Save path lacks retry strategy",
+    "title": "Save path without retry",
+    "cluster": "Persistence",
     "category": "Data Safety",
     "severity": "Medium",
-    "description": "Save operations were detected without visible retry/backoff behavior.",
-    "suggestion": "Add bounded retries with backoff and telemetry.",
+    "description": "Save calls were detected without visible retry/backoff strategy.",
+    "suggestion": "Add bounded retries with delay and telemetry for failed writes.",
     "logic": {
       "all": ["usesDataStoreWrite"],
       "none": ["hasRetryPattern"]
     }
   },
   {
-    "id": "full-blob-save",
-    "title": "Possible full blob overwrite",
-    "category": "Data Safety",
-    "severity": "Medium",
-    "description": "Large player data tables may be overwritten as a whole.",
-    "suggestion": "Prefer field-level merges and schema-aware writes.",
-    "logic": {
-      "all": ["usesSetAsync", "hasPlayerDataAssignment"]
-    }
-  },
-  {
-    "id": "missing-remote-cooldown",
-    "title": "Remote handler missing cooldown signal",
-    "category": "Best Practices",
-    "severity": "Medium",
-    "description": "No clear cooldown/debounce pattern detected in remote handlers.",
-    "suggestion": "Add per-player cooldown state and enforcement.",
-    "logic": {
-      "all": ["hasRemoteServerHandlers"],
-      "none": ["hasCooldownPattern"]
-    }
-  },
-  {
-    "id": "missing-distance-guard",
-    "title": "Interaction handler missing distance guard",
-    "category": "Best Practices",
-    "severity": "Medium",
-    "description": "Remote or interaction logic lacks obvious distance sanity checks.",
-    "suggestion": "Validate target distance server-side before action.",
-    "logic": {
-      "all": ["hasRemoteServerHandlers"],
-      "none": ["hasDistanceCheckPattern"]
-    }
-  },
-  {
-    "id": "hardcoded-userids",
-    "title": "Hardcoded UserId access logic",
-    "category": "Best Practices",
+    "id": "unused-vars",
+    "title": "Unused variable declarations",
+    "cluster": "Code Quality",
+    "category": "Code Quality",
     "severity": "Low",
-    "description": "Hardcoded ids reduce maintainability and policy clarity.",
-    "suggestion": "Move authorization ids into named config with intent.",
+    "description": "Declared variables appear unused, which may hide dead or unfinished logic.",
+    "suggestion": "Remove or use unused variables to keep intent and flow clearer.",
     "logic": {
-      "any": ["hasHardcodedUserIdCheck"]
+      "thresholds": [
+        { "key": "unusedVariableCount", "gte": 3 }
+      ]
     }
   },
   {
     "id": "large-single-script",
-    "title": "Large script with weak modularity",
-    "category": "Best Practices",
+    "title": "Large script with low modularity",
+    "cluster": "Code Quality",
+    "category": "Code Quality",
     "severity": "Low",
-    "description": "Script size suggests multiple responsibilities in one file.",
-    "suggestion": "Split large systems into ModuleScripts/services.",
+    "description": "The script appears large and not clearly split into modules.",
+    "suggestion": "Split major responsibilities into ModuleScripts/services for maintainability.",
     "logic": {
       "thresholds": [
         { "key": "lineCount", "gte": 260 },
