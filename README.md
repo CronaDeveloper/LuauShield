@@ -1,6 +1,6 @@
 ﻿# LuauShield
 
-LuauShield is a lightweight static code analyzer for Roblox/Luau scripts. You paste a script, run a scan, and get a practical report with risk and performance hints.
+LuauShield is a lightweight static analyzer for Roblox/Luau scripts. Paste code, run a scan, and get a practical security/performance/data-safety report.
 
 ## Why I built it
 
@@ -8,14 +8,15 @@ I wanted a quick way to check Roblox scripts for common mistakes before throwing
 
 ## Features
 
-- Script input area with editor-like styling
-- Rule-based scanner powered by `rules.json`
-- Security, performance, data safety, and best-practice checks
-- Score from 0 to 100 with security level
-- Severity breakdown and detailed issue cards
-- Automatic checklist after each scan
-- Copyable plain-text report
-- LocalStorage persistence for last code and report
+- Context-aware scanner using extracted code signals
+- Advanced `rules.json` logic with `all`/`any`/`none` and thresholds
+- Obfuscation-focused checks (string building, _G access, indirect execution hints)
+- Remote validation coverage scoring
+- Data safety checks with pcall/retry/overwrite heuristics
+- Category-grouped issue report with confidence and evidence lines
+- Dynamic score meter and severity breakdown
+- Checklist + analysis notes after each scan
+- LocalStorage persistence for code and latest report
 
 ## Tech stack
 
@@ -42,19 +43,18 @@ Then open `http://localhost:8080`.
 
 ## How the scanner works
 
-- The app loads rules from `rules.json`.
-- Each rule has patterns and metadata.
-- On scan, JavaScript runs pattern checks over the pasted code.
-- Matches become issues with severity, description, and suggestion.
-- A score and checklist are generated from the detected issues.
+- It tokenizes script lines and extracts structural signals in one pass.
+- Signals include loops, remote handlers, validation cues, DataStore patterns, obfuscation hints, and cleanup patterns.
+- Rules from `rules.json` evaluate those signals with conditional logic.
+- Each issue includes confidence and line evidence snippets.
+- Final score is weighted by severity and confidence.
 
 ## Limitations
 
-- This is not a real compiler.
-- It uses pattern matching.
-- It can miss issues.
-- It can show false positives.
-- It is meant as a helper, not a replacement for manual review.
+- This is not a compiler or formal verifier.
+- It still relies on heuristics and can miss edge cases.
+- Some checks can produce false positives or false negatives.
+- It is a helper for review, not a replacement for manual audit and playtesting.
 
 ## How to deploy with GitHub Pages
 

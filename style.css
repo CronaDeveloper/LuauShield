@@ -1,8 +1,9 @@
 ﻿:root {
   --bg: #060912;
   --bg-soft: #0d1529;
-  --panel: rgba(14, 20, 36, 0.95);
-  --border: rgba(123, 141, 197, 0.27);
+  --panel: rgba(14, 20, 36, 0.96);
+  --panel-2: rgba(10, 15, 28, 0.92);
+  --border: rgba(123, 141, 197, 0.26);
   --text: #e7ecff;
   --muted: #95a5cf;
   --blue: #5c8bff;
@@ -21,40 +22,51 @@
 body {
   margin: 0;
   font-family: "Segoe UI", "Inter", sans-serif;
-  background: radial-gradient(circle at 85% 10%, rgba(134, 96, 255, 0.14), transparent 30%), radial-gradient(circle at 10% 20%, rgba(92, 139, 255, 0.1), transparent 34%), var(--bg);
+  background: radial-gradient(circle at 90% 9%, rgba(134, 96, 255, 0.14), transparent 33%), radial-gradient(circle at 10% 20%, rgba(92, 139, 255, 0.1), transparent 36%), var(--bg);
   color: var(--text);
 }
 
 .header {
-  width: min(1100px, 92vw);
-  margin: 1.2rem auto 0.8rem;
+  width: min(1120px, 92vw);
+  margin: 1.3rem auto 1rem;
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
   gap: 1rem;
+  align-items: flex-start;
 }
 
-.header h1 {
+.brand h1 {
   margin: 0;
-  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+  font-size: clamp(1.9rem, 3.5vw, 2.5rem);
 }
 
-.header p {
+.brand p {
   margin: 0.3rem 0 0;
   color: var(--muted);
+}
+
+.header-right {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: end;
 }
 
 .badge {
   border: 1px solid rgba(57, 207, 132, 0.45);
   background: rgba(57, 207, 132, 0.14);
   color: #aef3ce;
-  padding: 0.34rem 0.7rem;
+  padding: 0.34rem 0.72rem;
   border-radius: 999px;
   font-size: 0.82rem;
 }
 
+.meta {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
 .layout {
-  width: min(1100px, 92vw);
+  width: min(1120px, 92vw);
   margin: 0 auto 1.2rem;
   display: grid;
   gap: 1rem;
@@ -82,26 +94,27 @@ button {
   padding: 0.58rem 0.86rem;
   font: inherit;
   cursor: pointer;
-  transition: 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 button:hover {
   transform: translateY(-1px);
+  border-color: rgba(134, 96, 255, 0.52);
 }
 
 .primary {
-  background: linear-gradient(130deg, rgba(92, 139, 255, 0.3), rgba(134, 96, 255, 0.32));
+  background: linear-gradient(130deg, rgba(92, 139, 255, 0.32), rgba(134, 96, 255, 0.34));
 }
 
 #code-input {
   width: 100%;
-  min-height: 300px;
+  min-height: 320px;
   resize: vertical;
   border-radius: 14px;
   border: 1px solid rgba(123, 141, 197, 0.35);
   background: #090f1d;
   color: #dbe6ff;
-  font: 14px/1.5 "Consolas", "Fira Code", monospace;
+  font: 13.8px/1.53 "Consolas", "Cascadia Code", monospace;
   padding: 0.9rem;
 }
 
@@ -138,22 +151,46 @@ button:hover {
   font-size: 1.1rem;
 }
 
+.meter-wrap {
+  margin-top: 0.75rem;
+  border-radius: 999px;
+  background: #0b1223;
+  border: 1px solid rgba(123, 141, 197, 0.24);
+  padding: 3px;
+}
+
+.score-meter {
+  height: 10px;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--critical), var(--medium), var(--good));
+  transition: width 0.3s ease;
+}
+
 h2 {
   margin: 0 0 0.7rem;
 }
 
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
 .checklist,
-.results {
+.results,
+.notes {
   display: grid;
   gap: 0.6rem;
 }
 
-.check-item {
+.check-item,
+.note-item {
   list-style: none;
-  border: 1px solid rgba(123, 141, 197, 0.25);
-  background: #0b1222;
+  border: 1px solid rgba(123, 141, 197, 0.24);
+  background: var(--panel-2);
   border-radius: 10px;
-  padding: 0.58rem 0.7rem;
+  padding: 0.56rem 0.7rem;
 }
 
 .ok {
@@ -164,11 +201,28 @@ h2 {
   color: var(--medium);
 }
 
+.category-group {
+  border: 1px solid rgba(123, 141, 197, 0.24);
+  border-radius: 12px;
+  padding: 0.75rem;
+  background: var(--panel-2);
+}
+
+.category-title {
+  margin: 0 0 0.6rem;
+  color: #d8e3ff;
+}
+
 .issue-card {
   border: 1px solid rgba(123, 141, 197, 0.25);
   border-radius: 12px;
-  background: #0b1222;
+  background: #0a1121;
   padding: 0.78rem;
+  margin-bottom: 0.6rem;
+}
+
+.issue-card:last-child {
+  margin-bottom: 0;
 }
 
 .issue-head {
@@ -181,12 +235,13 @@ h2 {
 
 .issue-title {
   margin: 0;
+  font-size: 1rem;
 }
 
 .issue-meta {
   margin: 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .severity-pill {
@@ -212,12 +267,17 @@ h2 {
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .header {
     flex-direction: column;
   }
 
-  .summary-grid {
+  .header-right {
+    justify-items: start;
+  }
+
+  .summary-grid,
+  .split {
     grid-template-columns: 1fr;
   }
 

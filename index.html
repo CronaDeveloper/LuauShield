@@ -8,11 +8,14 @@
 </head>
 <body>
   <header class="header">
-    <div>
+    <div class="brand">
       <h1>LuauShield</h1>
       <p>Static code checks for Roblox/Luau scripts</p>
     </div>
-    <span class="badge">Client-side scanner</span>
+    <div class="header-right">
+      <span class="badge">Client-side scanner</span>
+      <span id="scan-meta" class="meta">Ready</span>
+    </div>
   </header>
 
   <main class="layout">
@@ -26,7 +29,10 @@
 local remote = ReplicatedStorage:WaitForChild(\"BuyItem\")
 
 remote.OnServerEvent:Connect(function(player, itemId, price)
-    player.leaderstats.Coins.Value = price
+\tif typeof(itemId) ~= \"string\" then return end
+\tif typeof(price) ~= \"number\" then return end
+\tif price < 0 or price > 10000 then return end
+\t-- server-side lookup for item and real price comes here
 end)"></textarea>
       <p id="input-warning" class="warning hidden">Paste a Luau script before scanning.</p>
     </section>
@@ -50,11 +56,20 @@ end)"></textarea>
           <strong id="severity-mix">L:0 M:0 H:0 C:0</strong>
         </div>
       </div>
+      <div class="meter-wrap">
+        <div id="score-meter" class="score-meter"></div>
+      </div>
     </section>
 
-    <section class="panel">
-      <h2>Checklist</h2>
-      <ul id="checklist" class="checklist"></ul>
+    <section class="panel split">
+      <div>
+        <h2>Checklist</h2>
+        <ul id="checklist" class="checklist"></ul>
+      </div>
+      <div>
+        <h2>Analysis Notes</h2>
+        <div id="analysis-notes" class="notes"></div>
+      </div>
     </section>
 
     <section class="panel">
