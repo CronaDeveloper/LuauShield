@@ -1,0 +1,68 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuauShield</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>LuauShield</h1>
+      <p>Static code checks for Roblox/Luau scripts</p>
+    </div>
+    <span class="badge">Client-side scanner</span>
+  </header>
+
+  <main class="layout">
+    <section class="panel input-panel">
+      <div class="toolbar">
+        <button id="scan-btn" class="primary">Scan Script</button>
+        <button id="clear-btn" class="ghost">Clear</button>
+        <button id="copy-btn" class="ghost">Copy Report</button>
+      </div>
+      <textarea id="code-input" spellcheck="false" placeholder="local ReplicatedStorage = game:GetService(\"ReplicatedStorage\")
+local remote = ReplicatedStorage:WaitForChild(\"BuyItem\")
+
+remote.OnServerEvent:Connect(function(player, itemId, price)
+    player.leaderstats.Coins.Value = price
+end)"></textarea>
+      <p id="input-warning" class="warning hidden">Paste a Luau script before scanning.</p>
+    </section>
+
+    <section class="panel summary-panel">
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span>Score</span>
+          <strong id="score-value">--</strong>
+        </div>
+        <div class="summary-card">
+          <span>Security Level</span>
+          <strong id="security-level">--</strong>
+        </div>
+        <div class="summary-card">
+          <span>Total Issues</span>
+          <strong id="issue-count">0</strong>
+        </div>
+        <div class="summary-card">
+          <span>Severity Mix</span>
+          <strong id="severity-mix">L:0 M:0 H:0 C:0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Checklist</h2>
+      <ul id="checklist" class="checklist"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Scan Results</h2>
+      <div id="results" class="results"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
