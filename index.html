@@ -7,7 +7,14 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="header">
+  <div class="bg-wrap" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <header class="header fade-in">
     <div class="brand">
       <h1>LuauShield</h1>
       <p>Static code checks for Roblox/Luau scripts</p>
@@ -19,7 +26,7 @@
   </header>
 
   <main class="layout">
-    <section class="panel input-panel">
+    <section class="panel input-panel rise-in">
       <div class="toolbar">
         <button id="scan-btn" class="primary">Scan Script</button>
         <button id="clear-btn" class="ghost">Clear</button>
@@ -37,7 +44,7 @@ end)"></textarea>
       <p id="input-warning" class="warning hidden">Paste a Luau script before scanning.</p>
     </section>
 
-    <section class="panel summary-panel">
+    <section class="panel summary-panel rise-in">
       <div class="summary-grid">
         <div class="summary-card">
           <span>Score</span>
@@ -61,7 +68,7 @@ end)"></textarea>
       </div>
     </section>
 
-    <section class="panel split">
+    <section class="panel split rise-in">
       <div>
         <h2>Checklist</h2>
         <ul id="checklist" class="checklist"></ul>
@@ -72,7 +79,7 @@ end)"></textarea>
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel rise-in">
       <h2>Scan Results</h2>
       <div id="results" class="results"></div>
     </section>
